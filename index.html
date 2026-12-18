@@ -115,17 +115,29 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.012em}
 .stage{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:start;max-width:1240px;margin:0 auto;padding:20px 20px 40px}
 .kick{color:var(--acc-tx);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
 .stage h2{font-size:28px;line-height:34px;font-weight:700;letter-spacing:.01em;margin-top:4px}
-.target{font:700 76px/1 var(--round);letter-spacing:-.02em;margin-top:18px;font-variant-numeric:tabular-nums}
-.unit{color:var(--mut);margin:2px 0 14px}
-.stage .prev{margin-top:4px}.stage .hint{display:inline-block;margin-top:10px}
-.stage .cues{margin:4px 0 20px}
-.stage .main{position:sticky;bottom:max(14px,env(safe-area-inset-bottom));box-shadow:0 0 0 10px var(--bg)} /* asosiy tugma doim ko'rinib tursin */
-.log{display:flex;flex-wrap:wrap;gap:18px;margin:16px 0 18px}
-.log .prev{font-size:13px;margin-bottom:6px}
-.stepper{display:flex;align-items:center;gap:8px}
-.stepper input{width:88px;height:56px;font:600 32px var(--round);text-align:center;background:var(--fill);border:0;border-radius:14px;color:var(--tx);-moz-appearance:textfield;font-variant-numeric:tabular-nums}
-.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
-.stepper .sq{width:56px;height:56px;border-radius:14px;font-size:26px;color:var(--acc-tx)}
+.stage .hint{display:block;width:fit-content;margin:16px auto 0;text-align:center}
+.stage .main{position:sticky;bottom:max(14px,env(safe-area-inset-bottom));box-shadow:0 0 0 10px var(--bg);margin-top:24px}
+.top .ib{padding:0;width:36px;height:36px;color:var(--tx);justify-content:center}
+.top .ib .ic{width:18px;height:18px;stroke-width:2.4}
+.tmid{flex:1;display:grid;gap:6px;justify-items:center;min-width:0}
+.tmid b{font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+.tmid .prog{width:100%;max-width:420px}
+.tt{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:4px}
+.tt .ib{width:32px;height:32px;margin-top:1px}.tt .ib .ic{width:18px;height:18px}
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.sd{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--round);background:var(--fill);color:var(--mut);font-variant-numeric:tabular-nums}
+.sd.ok{background:var(--acc);color:var(--on-acc)}.sd.cur{background:none;box-shadow:inset 0 0 0 2px var(--acc);color:var(--tx)}
+.ctr{display:flex;align-items:center;justify-content:center;gap:16px;margin:26px 0 4px}
+.ctr input{width:150px;background:none;border:0;text-align:center;font:600 88px/1 var(--round);letter-spacing:-.03em;color:var(--tx);-moz-appearance:textfield;font-variant-numeric:tabular-nums;border-radius:14px}
+.ctr input::-webkit-inner-spin-button{-webkit-appearance:none}
+.ctr input:focus{outline:none;background:var(--fill)}
+.cb{width:58px;height:58px;border-radius:50%;background:var(--fill);color:var(--acc-tx);font-size:30px;line-height:1;display:grid;place-items:center;flex:0 0 auto}
+.ctr.sm{margin-top:14px}.ctr.sm input{width:120px;font-size:44px}.ctr.sm .cb{width:44px;height:44px;font-size:24px}
+.goal{text-align:center;color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.ringw.sm{width:min(250px,66vw);margin:24px auto 8px}
+.ringw .lbl{color:var(--mut);font-size:15px}
+.ringw.sm .clock{font-size:60px}
+.fin .stats{text-align:left;margin:22px 0 14px}
 /* dam olish: halqa taymer */
 .restbox{max-width:560px;margin:0 auto;padding:20px 20px 40px;text-align:center}
 .ringw{position:relative;width:min(280px,72vw);aspect-ratio:1;margin:18px auto 20px}
@@ -134,7 +146,7 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.012em}
 .ringw .trk{stroke:var(--fill)}
 .ringw #ring{stroke:var(--acc);transition:stroke-dashoffset .25s linear}
 .ringw .in{position:absolute;inset:0;display:grid;place-content:center;gap:2px}
-.restbox .clock{font:600 68px/1 var(--round);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ringw .clock{font:600 68px/1 var(--round);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .restbox .ringw .kick{font-size:13px}
 .row{display:flex;gap:12px;justify-content:center;margin-bottom:24px}
 .row button{background:var(--fill);color:var(--acc-tx);border-radius:20px;padding:9px 20px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
@@ -198,7 +210,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .sess li+li{border-top:.5px solid var(--sep)}
 .sess li span{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{color:var(--mut);font-size:15px}
-@media (max-width:820px){.stage{grid-template-columns:1fr;gap:18px;padding-top:12px}.target{font-size:60px;margin-top:12px}
+@media (max-width:820px){.stage{grid-template-columns:1fr;gap:18px;padding-top:12px}
  dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:14px 14px 0 0;padding-bottom:max(24px,env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.toast{animation:none}}
 </style>
@@ -296,7 +308,7 @@ const SVGS={
 // file:// ba'zi brauzerlarda localStorage yopiq: unda xotirasiz ishlaydi
 let LS;try{LS=localStorage;LS.t}catch(e){LS={}}
 const $=s=>document.querySelector(s);
-const IC={back:'<path d="M15 4l-8 8 8 8"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',play:'<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 5l7 7-7 7"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',ext:'<path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/>'};
+const IC={back:'<path d="M15 4l-8 8 8 8"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',play:'<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 5l7 7-7 7"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',ext:'<path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const media=(e,lazy)=>`<div class="anim">${e.svg?SVGS[e.svg]:`<img src="img/${e.img}_0.jpg" alt="${e.n}: boshlanish holati"${lazy?' loading="lazy"':''}><img src="img/${e.img}_1.jpg" alt="${e.n}: oxirgi holat"${lazy?' loading="lazy"':''}>`}</div>`;
 const amount=e=>e.time?`${e.time} sek${e.sides?' har tomon':''}`:`${e.reps} ${e.u||'marta'}`;
@@ -382,12 +394,12 @@ function buildSteps(d){
 }
 console.assert(buildSteps(0).length===38&&buildSteps(3).length===66,'buildSteps hisobi xato');
 
-let ac,wl,tick,endAt,steps=[],si=0,t0,sess={},best={};
+let ac,wl,tick,endAt,steps=[],si=0,t0,sess={},best={},prs=0;
 // Set natijasini yozadi; tarixda rekord bo'lsa va undan oshsa, jonli PR
 function rec(s,v){
   const n=s.e.n;(sess[n]||=[])[s.k]=v;
   const b=n in best?best[n]:(best[n]=bestOf(n));
-  if(b&&score(v)>score(b)){best[n]=v;toast(`Yangi rekord: ${s.e.n} · ${fmtSet(v)}`);beep(1320,.25)}
+  if(b&&score(v)>score(b)){best[n]=v;prs++;toast(`Yangi rekord: ${s.e.n} · ${fmtSet(v)}`);beep(1320,.25)}
 }
 function saveSess(){
   for(const n in sess){const a=Array.from(sess[n],x=>x??null);if(a.some(Boolean))(log[n]||=[]).push({d:today(),s:a})}
@@ -406,7 +418,7 @@ function countdown(sec,onEnd){
 const run=$('#run');
 async function start(r){
   if(r)cur=r.day;
-  steps=buildSteps(cur);si=r?.si||0;t0=r?.t0||Date.now();sess=r?.sess||{};best={};
+  steps=buildSteps(cur);si=r?.si||0;t0=r?.t0||Date.now();sess=r?.sess||{};best={};prs=0;
   run.hidden=false;document.body.style.overflow='hidden';
   try{wl=await navigator.wakeLock?.request('screen')}catch(e){}
   beep(0.001,.01);show();voiceOn();
@@ -418,7 +430,7 @@ function show(){
   const s=steps[si];if(!s)return finish();
   LS.run=JSON.stringify({day:cur,si,t0,sess});
   const works=steps.filter(x=>!x.rest),nxt=s.rest?steps.slice(si+1).find(x=>!x.rest):s,wi=works.indexOf(nxt);
-  const top=`<div class="top"><button id="x" aria-label="Chiqish">${ic('x')}</button><button id="back">${ic('back')}Orqaga</button><div class="prog"><i style="width:${wi/works.length*100}%"></i></div><span class="cnt">${wi+1} / ${works.length}</span>${listening?`<span class="mic" id="mic" title="Ovozli boshqaruv yoqilgan">${ic('mic')}<span id="heard"></span></span>`:''}</div>`;
+  const top=`<div class="top"><button class="ib" id="x" aria-label="Mashg'ulotni to'xtatish">${ic('x')}</button><div class="tmid"><b>${wi+1} / ${works.length}</b><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${works.length}" aria-valuenow="${wi}"><i style="width:${wi/works.length*100}%"></i></div>${listening?`<span class="mic" id="mic" title="Ovozli boshqaruv yoqilgan">${ic('mic')}<span id="heard"></span></span>`:''}</div><button class="ib" id="back" aria-label="Oldingi qadam">${ic('undo')}</button></div>`;
   const label=x=>`${x.ss?'Superset · ':''}Set ${x.set}/${x.e.sets}${x.side?' · '+x.side:''}`;
   if(s.rest){
     run.innerHTML=top+`<div class="restbox"><div class="ringw"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle id="ring" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg><div class="in"><div class="kick">Dam oling</div><div class="clock" id="clock" role="timer">${fmt(restFor(s.of))}</div></div></div><div class="row"><button id="m15">−15 s</button><button id="p15">+15 s</button></div><div class="next">${media(nxt.e)}<div><small>Keyingi · ${label(nxt)}</small><b>${nxt.e.n}</b><small>${amount(nxt.e)}</small></div></div><button class="main" id="act">Davom etish</button></div>`;
@@ -430,15 +442,19 @@ function show(){
     const e=s.e,a=sess[e.n]||[],p=prevOf(e.n)?.s||[];
     // oldindan to'ldirish: shu set (qayta) → o'tgan safar shu set → oldingi set → o'tgan safar oxirgi set
     const val=f=>{for(const v of [a[s.k],p[s.k],a[s.k-1],p.at(-1)])if(v?.[f]!=null)return +v[f];return f==='r'?topOf(e)||'':''};
-    const step=(id,lbl,mode)=>`<div><div class="prev">${lbl}</div><div class="stepper"><button type="button" class="sq" data-for="${id}" data-d="-1" aria-label="${lbl}: kamaytirish">−</button><input id="${id}" type="number" min="0" inputmode="${mode}" aria-label="${lbl}" value="${val(id==='kg'?'kg':'r')}"><button type="button" class="sq" data-for="${id}" data-d="1" aria-label="${lbl}: ko'paytirish">+</button></div></div>`;
-    const logger=e.time?'':`<div class="log">${step('r','Bajardingiz (marta)','numeric')}${OPT.kg?step('kg','Vazn (kg)','decimal'):''}</div>`;
-    run.innerHTML=top+`<div class="stage">${media(e)}<div><div class="kick">${label(s)}</div><h2>${e.n}</h2><div class="uz">${e.uz}</div><div class="target"${e.time?' id="clock"':''}>${e.time?fmt(e.time):e.reps}</div><div class="unit">${e.time?'ushlab turing':(e.u||'marta')}</div>${prevLine(e,s.k)}${hint(e)}${logger}<ul class="cues">${e.cues.map(c=>`<li>${c}</li>`).join('')}</ul><button class="main" id="act">${e.time?'Taymerni boshlash':'Set tugadi'}</button></div></div>`;
+    const ctr=(id,lbl,mode,sm)=>`<div class="ctr${sm?' sm':''}"><button type="button" class="cb" data-for="${id}" data-d="-1" aria-label="${lbl}: kamaytirish">−</button><input id="${id}" type="number" min="0" inputmode="${mode}" aria-label="${lbl}" value="${val(id==='kg'?'kg':'r')}"><button type="button" class="cb" data-for="${id}" data-d="1" aria-label="${lbl}: ko'paytirish">+</button></div>`;
+    const ring=`<div class="ringw sm"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle id="ring" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg><div class="in"><div class="clock" id="clock" role="timer">${fmt(e.time||0)}</div><div class="lbl" id="tlbl">${s.side||'ushlab turing'}</div></div></div>`;
+    const pv=p[s.k]?` · o'tgan safar ${fmtSet(p[s.k])}`:'';
+    const body=e.time?`${ring}<p class="goal">Maqsad ${e.time} s${pv}</p>`:`${ctr('r','Bajarilgan takror','numeric')}<p class="goal">Maqsad ${e.reps} ${e.u||'marta'}${pv}</p>${OPT.kg?ctr('kg','Vazn, kg','decimal',1)+'<p class="goal">kg</p>':''}`;
+    const dots=Array.from({length:perSet(e)},(_,k)=>`<span class="sd${k===s.k?' cur':a[k]?' ok':''}" aria-label="${k+1}-set${a[k]?': '+fmtSet(a[k]):''}">${a[k]?fmtSet(a[k]):k+1}</span>`).join('');
+    run.innerHTML=top+`<div class="stage">${media(e)}<div><p class="kick">${s.ss?'Superset · ':''}${DAYS[cur].ex.indexOf(e)+1}-mashq · Set ${s.set}/${e.sets}${s.side?' · '+s.side:''}</p><div class="tt"><h2>${e.n}</h2><button class="ib" id="info" aria-label="Texnika va tafsilotlar">${ic('info')}</button></div><p class="uz">${e.uz}</p><div class="sets">${dots}</div>${body}${hint(e)}<button class="main" id="act">${e.time?'Taymerni boshlash':'Set tugadi'}</button></div></div>`;
+    $('#info').onclick=()=>openEx(e);
     run.querySelectorAll('[data-for]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.for);i.value=Math.max(0,(+i.value||0)+ +b.dataset.d)});
     $('#act').onclick=e.time?()=>{
       let hs;
       const a=$('#act');a.textContent='Tugatish';a.onclick=()=>{if(hs)rec(s,{t:Math.min(e.time,Math.round((Date.now()-hs)/1000))});go(1)};
-      $('.unit').textContent='tayyorlaning…';
-      countdown(3,()=>{hs=Date.now();$('.unit').textContent='ushlab turing';countdown(e.time,()=>{rec(s,{t:e.time});go(1)})});
+      $('#tlbl').textContent='tayyorlaning…';
+      countdown(3,()=>{hs=Date.now();$('#tlbl').textContent=s.side||'ushlab turing';countdown(e.time,()=>{rec(s,{t:e.time});go(1)})});
     }:()=>{
       const r=parseInt($('#r').value),kg=OPT.kg?parseFloat($('#kg').value):0;
       if(r>0)rec(s,kg>0?{r,kg}:{r});
@@ -452,8 +468,9 @@ function finish(){
   const min=Math.max(1,Math.round((Date.now()-t0)/60000));
   if(!DAYS[cur].opt)LS.last=cur;
   done[cur]=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+  const n=Object.values(sess).flat().filter(Boolean).length;
   hist.push({d:today(),day:cur,min});saveSess();
-  run.innerHTML=`<div class="fin"><div class="ok">${ic('check')}</div><h2>Barakalla! ${DAYS[cur].t} tugadi</h2><p>${min} daqiqa. Keyingi safar: ${DAYS[nextDay()].t} (${DAYS[nextDay()].sub}).</p><button class="main" id="act">Yopish</button></div>`;
+  run.innerHTML=`<div class="fin"><div class="ok">${ic('check')}</div><h2>Barakalla!</h2><p class="meta">${DAYS[cur].sub.replace(/, .*/,'')} tugadi</p><div class="stats"><div><b>${min}</b><small>daqiqa</small></div><div><b>${n}</b><small>set</small></div><div><b>${prs}</b><small>rekord</small></div></div><p>Keyingi safar: ${DAYS[nextDay()].sub.replace(/, .*/,'')}</p><button class="main" id="act">Yopish</button></div>`;
   $('#act').onclick=exit;
 }
 // Ekran qulfdan qaytganda wake lock qayta olinadi (brauzer uni avtomatik bo'shatadi)
@@ -540,7 +557,7 @@ async function voiceOn(){
   };
   rc.onend=()=>{if(listening)try{rc.start()}catch(e){}}; // Chrome jimlikdan keyin o'zi to'xtaydi: qayta yoqamiz
   listening=true;try{rc.start()}catch(e){}
-  if(!$('#mic'))$('.top')?.insertAdjacentHTML('beforeend',`<span class="mic" id="mic">${ic('mic')}<span id="heard"></span></span>`);
+  if(!$('#mic'))$('.tmid')?.insertAdjacentHTML('beforeend',`<span class="mic" id="mic">${ic('mic')}<span id="heard"></span></span>`);
 }
 function voiceOff(){listening=false;rc?.abort();rc=null;$('#mic')?.remove()}
 function voiceCmd(t){
