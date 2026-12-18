@@ -71,7 +71,8 @@ h1{font-size:30px;letter-spacing:-.02em}
 .fin{max-width:520px;margin:12vh auto 0;text-align:center;padding:16px}
 .fin .big{font-size:80px}
 .fin p{color:var(--mut);margin:10px 0 24px}
-.hd{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.hd>div:first-child{flex:1 1 320px}
 .mic{font-size:13px;color:var(--acc);max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .vrow select,.vrow button{background:#232833;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-weight:600}
@@ -96,6 +97,11 @@ h1{font-size:30px;letter-spacing:-.02em}
 .sess li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
 .sess li span{color:var(--mut);font-variant-numeric:tabular-nums}
 .empty{color:var(--mut)}
+.dinfo{color:var(--mut);font-size:15px;margin:-6px 0 14px;font-variant-numeric:tabular-nums}
+.dinfo b{color:var(--tx)}
+details.tech summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600;list-style-position:inside}
+details.tech summary:hover{color:var(--tx)}
+details.tech .cues{margin-top:6px}
 .gear{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
 .prev{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 .prev b{color:var(--tx)}
@@ -131,6 +137,7 @@ dialog h2{font-size:22px;margin-bottom:12px}dialog h3{font-size:15px;color:var(-
   </div><div class="hbtns"><button class="gear" id="hst">📈 Tarix</button><button class="gear" id="cfg">⚙ Sozlamalar</button></div></header>
   <div id="resume"></div>
   <nav class="tabs" id="tabs" aria-label="Kunlar"></nav>
+  <p class="dinfo" id="dinfo"></p>
   <main class="list" id="list"></main>
 </div>
 <div class="bar"><div class="in">
@@ -243,8 +250,12 @@ function renderList(){
   $('#resume').innerHTML=pr?`<div class="resume"><span>Tugallanmagan mashg'ulot: <b>${DAYS[pr.day].t}</b> · ${buildSteps(pr.day).slice(0,pr.si).filter(x=>!x.rest).length} set bajarilgan</span><button id="rs-go">▶ Davom ettirish</button><button id="rs-no">Yopish</button></div>`:'';
   if(pr){$('#rs-go').onclick=()=>start(pr);$('#rs-no').onclick=()=>{if(confirm("Mashg'ulot yopilsinmi? Bajarilgan setlar saqlanadi.")){sess=pr.sess||{};saveSess();renderList()}}}
   $('#tabs').innerHTML=DAYS.map((d,i)=>`<button class="tab" data-i="${i}" aria-pressed="${i===cur}"><b>${d.t}${i===nd?'<em>navbatda</em>':''}</b><small>${d.sub}</small>${done[i]?`<small class="ok">✓ ${done[i]}</small>`:''}</button>`).join('');
-  $('#list').innerHTML=DAYS[cur].ex.map((e,i)=>`<article class="card">${media(e,1)}<div class="info"><h3><span>${i+1}.</span>${e.n}</h3><div class="uz">${e.uz}</div><div class="chips"><span>${e.sets} set</span><span>${amount(e)}</span><span>Dam ${restFor(e)}s</span>${e.ss?'<span class="ss">Superset</span>':''}</div>${prevLine(e)}${hint(e)}<ul class="cues">${e.cues.map(c=>`<li>${c}</li>`).join('')}</ul><a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+' proper form')}" target="_blank" rel="noopener">YouTube'da video ↗</a></div></article>`).join('');
+  $('#list').innerHTML=DAYS[cur].ex.map((e,i)=>`<article class="card">${media(e,1)}<div class="info"><h3><span>${i+1}.</span>${e.n}</h3><div class="uz">${e.uz}</div><div class="chips"><span>${e.sets} set</span><span>${amount(e)}</span><span>Dam ${restFor(e)}s</span>${e.ss?'<span class="ss">Superset</span>':''}</div>${prevLine(e)}${hint(e)}<details class="tech"><summary>Texnika (${e.cues.length} maslahat)</summary><ul class="cues">${e.cues.map(c=>`<li>${c}</li>`).join('')}</ul></details><a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+' proper form')}" target="_blank" rel="noopener">YouTube'da video ↗</a></div></article>`).join('');
   $('#go').textContent=`▶ ${DAYS[cur].t}ni boshlash`;
+  const st=buildSteps(cur),past=hist.filter(h=>h.day===cur).slice(-3);
+  // vaqt: shu kunning oxirgi 3 marta haqiqiy o'rtachasi, bo'lmasa taxmin (set ~40 s, vaqtli set + 8 s, dam vaqtlari)
+  const est=past.length?Math.round(past.reduce((a,h)=>a+(+h.min||0),0)/past.length):Math.round(st.reduce((a,x)=>a+(x.rest?restFor(x.of):x.e.time?x.e.time+8:40),0)/60);
+  $('#dinfo').innerHTML=`<b>~${est} daq</b>${past.length?' (odatdagi)':''} · ${DAYS[cur].ex.length} mashq · ${st.filter(x=>!x.rest).length} set`;
   $('#restv').textContent=rest+'s';
 }
 $('#tabs').onclick=ev=>{const b=ev.target.closest('.tab');if(b){cur=+b.dataset.i;renderList()}};
