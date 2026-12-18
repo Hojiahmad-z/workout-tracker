@@ -49,7 +49,7 @@ h1{font-size:30px;letter-spacing:-.02em}
 .rest small{color:var(--mut);margin:0 4px}
 .sq{width:40px;height:40px;border-radius:10px;background:#232833;font-weight:700}
 .rest b{min-width:44px;text-align:center}
-#run{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10}
+#run,#hv{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10}
 .top{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:1240px;margin:0 auto}
 .top button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
 .prog{flex:1;height:8px;background:#232833;border-radius:9px;overflow:hidden}
@@ -76,6 +76,26 @@ h1{font-size:30px;letter-spacing:-.02em}
 .vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .vrow select,.vrow button{background:#232833;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;font-weight:600}
 .vrow small{flex-basis:100%;color:var(--mut);font-size:13px}
+.hbtns{display:flex;gap:8px;flex:0 0 auto}
+.hw{max-width:900px;margin:0 auto;padding:4px 16px 40px;display:grid;gap:18px}
+.hw h2{font-size:24px}.hw h3{font-size:16px;margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile small{color:var(--mut);font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:4px;overflow-x:auto;padding-bottom:4px}
+.cal i{width:14px;height:14px;border-radius:4px;background:#232833}
+.cal i.on{background:var(--acc)}.cal i.td{outline:2px solid var(--tx);outline-offset:1px}.cal i.fu{background:none}
+.calk{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:6px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#0d0f13;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-110%)}
+.tip small{color:var(--mut);display:block}
+.hw select{background:#232833;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-weight:600;max-width:100%}
+.sess{list-style:none;display:grid;gap:6px}
+.sess li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.sess li span{color:var(--mut);font-variant-numeric:tabular-nums}
+.empty{color:var(--mut)}
 .gear{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
 .prev{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 .prev b{color:var(--tx)}
@@ -108,7 +128,7 @@ dialog h2{font-size:22px;margin-bottom:12px}dialog h3{font-size:15px;color:var(-
   <header class="hd"><div>
     <h1>Mashg'ulot rejasi</h1>
     <p class="sub">Kunni tanlang va ▶ ni bosing. Har setdan keyin nechta qilganingizni belgilang: ilova o'tgan safargi natijani eslab qoladi va hamma setda yuqori chegaraga yetsangiz, keyingi qadamni aytadi.</p>
-  </div><button class="gear" id="cfg">⚙ Sozlamalar</button></header>
+  </div><div class="hbtns"><button class="gear" id="hst">📈 Tarix</button><button class="gear" id="cfg">⚙ Sozlamalar</button></div></header>
   <div id="resume"></div>
   <nav class="tabs" id="tabs" aria-label="Kunlar"></nav>
   <main class="list" id="list"></main>
@@ -118,6 +138,7 @@ dialog h2{font-size:22px;margin-bottom:12px}dialog h3{font-size:15px;color:var(-
   <button class="main" id="go"></button>
 </div></div>
 <section id="run" hidden></section>
+<section id="hv" hidden aria-label="Tarix"></section>
 <dialog id="dlg"><form method="dialog">
   <h2>Sozlamalar</h2>
   <label class="sw"><input type="checkbox" id="o-kg"><span><b>Vaznni yozish (kg)</b><small>Har setda kg maydoni va "+2 kg" maslahati chiqadi. Vaznlar hozircha o'zgarmas bo'lsa, o'chiq qoldiring.</small></span></label>
@@ -322,6 +343,7 @@ $('#go').onclick=()=>{if(!pending()||confirm("Tugallanmagan mashg'ulot yopiladi 
 // Ekran qulfdan qaytganda wake lock qayta olinadi (brauzer uni avtomatik bo'shatadi)
 document.addEventListener('visibilitychange',async()=>{if(!run.hidden&&document.visibilityState==='visible')try{wl=await navigator.wakeLock?.request('screen')}catch(e){}});
 document.addEventListener('keydown',ev=>{
+  if(!hv.hidden&&ev.key==='Escape')return closeHist();
   if(run.hidden)return;
   if(ev.target.tagName==='INPUT'&&ev.key!=='Enter')return;
   if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();$('#act')?.click()}
@@ -329,6 +351,63 @@ document.addEventListener('keydown',ev=>{
   else if(ev.key==='ArrowRight')go(1);
   else if(ev.key==='Escape')$('#x')?.click();
 });
+// Tarix sahifasi
+const hv=$('#hv');
+const dmy=d=>`${d.slice(8)}.${d.slice(5,7)}`;
+const weekOf=ds=>{const d=new Date(ds+'T00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toLocaleDateString('sv')};
+function streak(days){ // ketma-ket haftalar (kamida 1 mashg'ulot); joriy hafta hali bo'sh bo'lsa, o'tgan haftadan sanaladi
+  const w=new Set([...days].map(weekOf)),d=new Date(weekOf(today())+'T00:00');let n=0;
+  if(!w.has(d.toLocaleDateString('sv')))d.setDate(d.getDate()-7);
+  while(w.has(d.toLocaleDateString('sv'))){n++;d.setDate(d.getDate()-7)}
+  return n;
+}
+function openHist(){
+  const days=new Set([...hist.map(h=>h.d),...Object.values(log).flatMap(a=>a.map(x=>x.d))]);
+  const tw=weekOf(today()),mins=hist.reduce((a,h)=>a+(+h.min||0),0);
+  // kalendar: oxirgi 16 hafta, ustun = hafta (Du..Ya)
+  const st=new Date(tw+'T00:00');st.setDate(st.getDate()-15*7);
+  let cal='';for(let i=0;i<16*7;i++){const d=new Date(st);d.setDate(d.getDate()+i);const ds=d.toLocaleDateString('sv');
+    cal+=ds>today()?'<i class="fu"></i>':`<i class="${days.has(ds)?'on':''}${ds===today()?' td':''}" title="${dmy(ds)}${days.has(ds)?' · mashg\'ulot':''}"></i>`}
+  const names=[...new Set(DAYS.flatMap(d=>d.ex.map(e=>e.n)))].filter(n=>log[n]?.length);
+  hv.innerHTML=`<div class="top"><button id="hx">← Orqaga</button><h2>Tarix</h2></div><div class="hw">
+    <div class="tiles"><div class="tile"><b>${[...days].filter(d=>weekOf(d)===tw).length}</b><small>bu hafta</small></div><div class="tile"><b>${streak(days)}</b><small>hafta ketma-ket 🔥</small></div><div class="tile"><b>${days.size}</b><small>jami mashg'ulot kuni</small></div><div class="tile"><b>${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}</b><small>jami vaqt (soat:daq)</small></div></div>
+    <div class="box"><h3>Oxirgi 16 hafta</h3><div class="cal" role="img" aria-label="Oxirgi 16 haftada ${[...days].filter(d=>d>=st.toLocaleDateString('sv')).length} kun mashg'ulot">${cal}</div><div class="calk"><span>${dmy(st.toLocaleDateString('sv'))}</span><span>bugun</span></div></div>
+    <div class="box"><h3>Mashq bo'yicha progress</h3>${names.length?`<select id="hsel" aria-label="Mashq">${names.map(n=>`<option>${n}</option>`).join('')}</select><div id="hch"></div>`:'<p class="empty">Hali yozilgan set yo\'q. Mashg\'ulotda takrorlarni belgilasangiz, grafik shu yerda chiqadi.</p>'}</div>
+    <div class="box"><h3>Oxirgi mashg'ulotlar</h3>${hist.length?`<ul class="sess">${hist.slice(-20).reverse().map(h=>`<li>${DAYS[h.day]?`${DAYS[h.day].t} · ${DAYS[h.day].sub}`:'Mashg\'ulot'}<span>${dmy(String(h.d))} · ${+h.min||0} daq</span></li>`).join('')}</ul>`:'<p class="empty">Hali tugatilgan mashg\'ulot yo\'q.</p>'}</div>
+  </div>`;
+  hv.hidden=false;document.body.style.overflow='hidden';
+  $('#hx').onclick=closeHist;
+  if(names.length){$('#hsel').onchange=ev=>chart(ev.target.value);chart(names[0])}
+}
+function closeHist(){hv.hidden=true;document.body.style.overflow=''}
+// Bitta seriya: har sessiyadagi eng yaxshi set. Vazn yoqilgan va kg bor bo'lsa kg, aks holda takror/soniya.
+function chart(n){
+  const ent=log[n]||[],useKg=OPT.kg&&ent.some(x=>x.s.some(v=>+v?.kg)),e=DAYS.flatMap(d=>d.ex).find(x=>x.n===n);
+  const unit=useKg?'kg':e?.time?'s':'marta',m=v=>useKg?+v.kg||0:+v.t||+v.r||0;
+  const pts=ent.map(x=>({d:x.d,v:Math.max(0,...x.s.filter(Boolean).map(m)),s:x.s})).slice(-20);
+  const W=Math.max(300,Math.min(600,$('#hch').clientWidth||600)),H=220,L=40,R=16,T=16,B=28,vs=pts.map(p=>p.v),lo=Math.max(0,Math.floor(Math.min(...vs)*.8)),hi=Math.ceil(Math.max(...vs)*1.1)||1;
+  const x=i=>pts.length<2?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1),y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B);
+  const ticks=[lo,Math.round((lo+hi)/2),hi];
+  $('#hch').innerHTML=`<p class="prev" style="margin:8px 0">Rekord: <b>${fmtSet(bestOf(n))}</b> · ${ent.length} sessiya · ${unit}</p><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n}: ${pts.map(p=>dmy(p.d)+' '+p.v).join(', ')}">
+    ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#262b35"/><text x="${L-8}" y="${y(t)+4}" fill="#8d95a3" font-size="12" text-anchor="end">${t}</text>`).join('')}
+    <text x="${x(0)}" y="${H-8}" fill="#8d95a3" font-size="12" text-anchor="${pts.length<2?'middle':'start'}">${dmy(pts[0].d)}</text>${pts.length>1?`<text x="${x(pts.length-1)}" y="${H-8}" fill="#8d95a3" font-size="12" text-anchor="end">${dmy(pts.at(-1).d)}</text>`:''}
+    <polyline points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}" fill="none" stroke="#c8ff3d" stroke-width="2" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#c8ff3d" stroke="#161a21" stroke-width="2"/>`).join('')}
+    <line id="hcx" y1="${T}" y2="${H-B}" stroke="#8d95a3" stroke-dasharray="3 3" visibility="hidden"/>
+  </svg><div class="tip" id="htip" hidden></div></div>`;
+  const svg=$('#hch svg'),tip=$('#htip'),cx=$('#hcx');
+  svg.onpointermove=ev=>{
+    const r=svg.getBoundingClientRect(),sx=(ev.clientX-r.left)*W/r.width;
+    let i=0;pts.forEach((p,j)=>{if(Math.abs(x(j)-sx)<Math.abs(x(i)-sx))i=j});
+    const p=pts[i];cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');
+    tip.hidden=false;tip.style.left=x(i)*r.width/W+'px';tip.style.top=y(p.v)*r.height/H+'px';
+    tip.innerHTML=`<b>${p.v} ${unit}</b><small>${dmy(p.d)} · ${p.s.map(fmtSet).join(' · ')}</small>`;
+  };
+  svg.onpointerleave=()=>{tip.hidden=true;cx.setAttribute('visibility','hidden')};
+}
+$('#hst').onclick=openHist;
+console.assert((()=>{const w=weekOf(today()),d=new Date(w+'T00:00');d.setDate(d.getDate()-7);const p=d.toLocaleDateString('sv');d.setDate(d.getDate()-14);return streak(new Set([p,d.toLocaleDateString('sv')]))===1&&streak(new Set([w,p]))===2&&weekOf('2026-12-20')==='2026-12-14'})(),'streak xato');
+
 // Ovozli boshqaruv: brauzerning Web Speech API. Til paketi o'rnatilgan bo'lsa qurilmada (oflayn), aks holda internet orqali.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rc,listening=false;
@@ -389,7 +468,9 @@ $('#imp').onchange=async ev=>{
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
   if(!obj(o)||!obj(o.log)||!Object.values(o.log).every(Array.isArray))return alert("Bu fayl mashg'ulot eksporti emas.");
   if(!confirm("Hozirgi ma'lumotlar fayldagisi bilan almashtiriladi. Davom etasizmi?"))return;
-  log=o.log;hist=Array.isArray(o.hist)?o.hist:[];
+  const okD=d=>/^\d{4}-\d\d-\d\d$/.test(d); // sanalar HTML ga chiqadi
+  log=Object.fromEntries(Object.entries(o.log).map(([k,a])=>[k,a.filter(x=>x&&okD(x.d)&&Array.isArray(x.s))]));
+  hist=(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&okD(h.d));
   done=Object.fromEntries(Object.entries(obj(o.done)?o.done:{}).filter(([,v])=>/^\d\d\.\d\d$/.test(v))); // HTML ga chiqadi: faqat sana
   if(Number.isInteger(o.last))LS.last=o.last;
   rest=Math.min(300,Math.max(15,+o.rest||60));OPT={...OPT,...(obj(o.opt)?{kg:!!o.opt.kg,snd:o.opt.snd!==false,voice:!!o.opt.voice,lang:o.opt.lang==='en-US'?'en-US':'ru-RU'}:{})};
