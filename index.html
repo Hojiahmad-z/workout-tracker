@@ -226,7 +226,12 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 @keyframes draw{from{stroke-dashoffset:20}}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 .hero>*{animation:up .45s var(--ease) both}.hero>:nth-child(2){animation-delay:40ms}.hero>:nth-child(3){animation-delay:80ms}.hero>:nth-child(n+4){animation-delay:120ms}
-.week i.on{animation:pop .5s var(--spring) .2s both}
+.week i.on{animation:pop .5s var(--spring) .2s both}.week i.pl:not(.td){box-shadow:inset 0 0 0 1.5px var(--acc)}
+dialog[open] form>*{animation:up .4s var(--ease) both}dialog[open] form>:nth-child(n+3){animation-delay:50ms}dialog[open] form>:nth-child(n+5){animation-delay:100ms}dialog[open] form>:nth-child(n+7){animation-delay:150ms}
+.tile{animation:pop .5s var(--spring) both}.tile:nth-child(2){animation-delay:60ms}.tile:nth-child(3){animation-delay:120ms}.tile:nth-child(4){animation-delay:180ms}
+.cal i.on{animation:pop .4s var(--spring) .25s both}
+.chart .ln{stroke-dasharray:1;animation:line 1s var(--ease) .1s both}.chart .pt{animation:fade .3s .8s both}
+@keyframes line{from{stroke-dashoffset:1}}
 .rows li{animation:up .45s var(--ease) both;animation-delay:calc(var(--i,0)*45ms + 80ms)}
 .seg button[aria-selected=true]{animation:pop .35s var(--spring)}
 #run:not([hidden]),#hv:not([hidden]){animation:up .35s var(--ease)}
@@ -238,7 +243,7 @@ dialog[open]{animation:up .35s var(--ease)}dialog[open]::backdrop{animation:fade
 .fin h2,.fin p,.fin .stats,.fin .main{animation:up .45s var(--ease) .25s both}
 .cf{position:fixed;top:32%;left:50%;width:8px;height:12px;border-radius:2px;z-index:20;pointer-events:none;animation:cf 1.5s cubic-bezier(.15,.6,.35,1) forwards}
 @media (hover:hover){.main:hover{filter:brightness(1.08);box-shadow:0 8px 24px var(--tint)}.ib:hover,.cb:hover,.sq:hover,.row button:hover{background:var(--fill2)}.rows .row:hover{background:var(--fill)}.yt:hover{filter:brightness(.97)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.toast,.hero>*,.week i.on,.rows li,.seg button,#run,#hv,.stage>*,.restbox>*,.hw>*,.sd.cur,dialog,dialog::backdrop,.fin *,.fin .ok{animation:none!important}.rip,.cf{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.toast,.hero>*,.week i.on,.rows li,.seg button,#run,#hv,.stage>*,.restbox>*,.hw>*,.sd.cur,dialog,dialog::backdrop,dialog form>*,.tile,.cal i,.chart .ln,.chart .pt,.fin *,.fin .ok{animation:none!important}.rip,.cf{display:none}}
 </style>
 </head>
 <body>
@@ -378,30 +383,40 @@ function toast(t){const el=document.createElement('div');el.className='toast';el
 const restFor=e=>rest+(e.c?30:0);
 // Tugallanmagan mashg'ulot (telefon qulflansa yoki sahifa yangilansa)
 const pending=()=>{try{const r=JSON.parse(LS.run);return DAYS[r.day]&&Number.isInteger(r.si)?r:null}catch(e){return null}};
-const nextDay=()=>{const l=parseInt(LS.last);return isNaN(l)?0:(l+1)%4};
+// Haftalik jadval, Date.getDay() bo'yicha (0 = yakshanba). null = dam olish kuni.
+const SCHED=[null,0,1,null,2,3,null];
+function nextOn(dt=new Date(),from=0){for(let k=from;k<from+7;k++){const w=(dt.getDay()+k)%7;if(SCHED[w]!=null)return {d:SCHED[w],w,k}}}
+const todayDay=()=>SCHED[new Date().getDay()];
+const nextDay=()=>nextOn().d;
+console.assert(nextOn(new Date(2026,11,23)).d===2&&nextOn(new Date(2026,11,26)).d===0&&nextOn(new Date(2026,11,21),1).d===1&&SCHED[new Date(2026,11,23).getDay()]===null,'jadval xato');
 let cur=nextDay();
 
 const WD=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'],MO=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 const short=i=>DAYS[i].opt?'Qomat':DAYS[i].t;
 const thumb=e=>e.svg?`<span class="th">${SVGS[e.svg]}</span>`:`<img class="th" src="img/${e.img}_0.jpg" alt="" loading="lazy">`;
 function renderList(){
-  const nd=nextDay(),pr=pending(),d=DAYS[cur],now=new Date();
+  const nd=nextDay(),td=todayDay(),nx=nextOn(),pr=pending(),d=DAYS[cur],now=new Date();
   $('#today').textContent=`${WD[now.getDay()]}, ${now.getDate()} ${MO[now.getMonth()]}`;
-  $('#tabs').innerHTML=DAYS.map((x,i)=>`<button role="tab" data-i="${i}" aria-selected="${i===cur}"${i===nd?' class="nx"':''}>${short(i)}${i===nd?'<span class="vh">, navbatdagi</span>':''}</button>`).join('');
+  $('#tabs').innerHTML=DAYS.map((x,i)=>`<button role="tab" data-i="${i}" aria-selected="${i===cur}"${i===nd?' class="nx"':''}>${short(i)}${i===nd?`<span class="vh">, ${td==null?'navbatdagi':'bugun'}</span>`:''}</button>`).join('');
   // shu hafta (Du..Ya): mashg'ulot bo'lgan kunlar
   const days=new Set([...hist.map(h=>h.d),...Object.values(log).flatMap(a=>a.map(x=>x.d))]),mon=new Date(weekOf(today())+'T00:00');
-  const week=['Du','Se','Ch','Pa','Ju','Sh','Ya'].map((l,k)=>{const x=new Date(mon);x.setDate(x.getDate()+k);const ds=x.toLocaleDateString('sv'),on=days.has(ds),td=ds===today();
-    return `<span class="${td?'tdl':''}"><i class="${on?'on':''}${td?' td':''}" aria-label="${l}${on?': mashg\'ulot':''}">${on?ic('check'):''}</i>${l}</span>`}).join('');
+  const week=['Du','Se','Ch','Pa','Ju','Sh','Ya'].map((l,k)=>{const x=new Date(mon);x.setDate(x.getDate()+k);const ds=x.toLocaleDateString('sv'),on=days.has(ds),isT=ds===today(),pl=SCHED[x.getDay()]!=null;
+    return `<span class="${isT?'tdl':''}"><i class="${on?'on':pl?'pl':''}${isT?' td':''}" aria-label="${l}${on?': mashg\'ulot':pl?': reja':': dam'}">${on?ic('check'):''}</i>${l}</span>`}).join('');
   if(pr){
     const n=buildSteps(pr.day).slice(0,pr.si).filter(x=>!x.rest).length,tot=buildSteps(pr.day).filter(x=>!x.rest).length;
     $('#hero').innerHTML=`<p class="eyebrow">Tugallanmagan</p><h2>${DAYS[pr.day].sub}</h2><p class="meta">${DAYS[pr.day].t} · ${n} / ${tot} set bajarilgan</p><div class="week">${week}</div><button class="main" id="go">${ic('play')}Davom ettirish</button><button class="txt" id="rs-no">Yakunlash</button>`;
     $('#go').onclick=()=>start(pr);
     $('#rs-no').onclick=()=>{if(confirm("Mashg'ulot yakunlansinmi? Bajarilgan setlar saqlanadi.")){sess=pr.sess||{};saveSess();renderList()}};
+  }else if(td==null&&cur===nd){
+    const when=nx.k===1?'Ertaga':WD[nx.w];
+    $('#hero').innerHTML=`<p class="eyebrow">Bugun · ${WD[now.getDay()]}</p><h2>Dam olish kuni</h2><p class="meta">${when}: ${DAYS[nd].t} · ${DAYS[nd].sub}</p><div class="week">${week}</div><button class="main" id="go">${ic('play')}Qaddi-qomat cho'zilishi (ixtiyoriy)</button><button class="txt" id="anyway">${DAYS[nd].t}ni hozir boshlash</button>`;
+    $('#go').onclick=()=>{cur=4;start()};
+    $('#anyway').onclick=()=>start();
   }else{
     const st=buildSteps(cur),past=hist.filter(h=>h.day===cur).slice(-3);
     // vaqt: shu kunning oxirgi 3 marta haqiqiy o'rtachasi, bo'lmasa taxmin (set ~40 s, vaqtli set + 8 s, dam vaqtlari)
     const est=past.length?Math.round(past.reduce((a,h)=>a+(+h.min||0),0)/past.length):Math.round(st.reduce((a,x)=>a+(x.rest?restFor(x.of):x.e.time?x.e.time+8:40),0)/60);
-    $('#hero').innerHTML=`<p class="eyebrow">${cur===nd?'Navbatdagi':d.opt?'Ixtiyoriy':d.t}</p><h2>${d.sub.replace(/, .*/,'')}</h2><p class="meta">${est} daq · ${d.ex.length} mashq · ${st.filter(x=>!x.rest).length} set${done[cur]?` · oxirgi ${done[cur]}`:''}</p><div class="week">${week}</div><button class="main" id="go">${ic('play')}Boshlash</button>`;
+    $('#hero').innerHTML=`<p class="eyebrow">${cur===td?'Bugun':d.opt?'Ixtiyoriy':`${WD[SCHED.indexOf(cur)]}${cur===nd?' · navbatdagi':''}`}</p><h2>${d.sub.replace(/, .*/,'')}</h2><p class="meta">${est} daq · ${d.ex.length} mashq · ${st.filter(x=>!x.rest).length} set${done[cur]?` · oxirgi ${done[cur]}`:''}</p><div class="week">${week}</div><button class="main" id="go">${ic('play')}Boshlash</button>`;
     $('#go').onclick=()=>start();
   }
   $('#list').innerHTML=d.ex.map((e,i)=>`<li style="--i:${i}"><button class="row" data-i="${i}">${thumb(e)}<span class="rt"><b>${e.n}</b><small>${e.sets} × ${e.time?e.time+' s':e.reps} · ${restFor(e)} s dam${e.ss?' · <em>Superset</em>':''}</small></span>${hint(e)?`<span class="up" title="Progressga tayyor">${ic('up')}</span>`:''}<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true">${IC.chev}</svg></button></li>`).join('');
@@ -512,7 +527,7 @@ function finish(){
   done[cur]=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
   const n=Object.values(sess).flat().filter(Boolean).length;
   hist.push({d:today(),day:cur,min});saveSess();
-  run.innerHTML=`<div class="fin"><div class="ok">${ic('check')}</div><h2>Barakalla!</h2><p class="meta">${DAYS[cur].sub.replace(/, .*/,'')} tugadi</p><div class="stats"><div><b>${min}</b><small>daqiqa</small></div><div><b>${n}</b><small>set</small></div><div><b>${prs}</b><small>rekord</small></div></div><p>Keyingi safar: ${DAYS[nextDay()].sub.replace(/, .*/,'')}</p><button class="main" id="act">Yopish</button></div>`;
+  run.innerHTML=`<div class="fin"><div class="ok">${ic('check')}</div><h2>Barakalla!</h2><p class="meta">${DAYS[cur].sub.replace(/, .*/,'')} tugadi</p><div class="stats"><div><b>${min}</b><small>daqiqa</small></div><div><b>${n}</b><small>set</small></div><div><b>${prs}</b><small>rekord</small></div></div><p>Keyingi: ${WD[nextOn(new Date(),1).w]} · ${DAYS[nextOn(new Date(),1).d].sub.replace(/, .*/,'')}</p><button class="main" id="act">Yopish</button></div>`;
   $('#act').onclick=exit;
   confetti();
 }
@@ -553,6 +568,8 @@ function openHist(){
   </div>`;
   hv.hidden=false;document.body.style.overflow='hidden';
   $('#hx').onclick=closeHist;
+  if(!RM.matches)hv.querySelectorAll('.tile b').forEach(b=>{const n=+b.textContent;if(!(n>0))return;const t0=performance.now();
+    const f=t=>{const k=Math.min(1,(t-t0)/700);b.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
   if(names.length){$('#hsel').onchange=ev=>chart(ev.target.value);chart(names[0])}
 }
 function closeHist(){hv.hidden=true;document.body.style.overflow=''}
@@ -567,7 +584,7 @@ function chart(n){
   $('#hch').innerHTML=`<p class="prev" style="margin:8px 0">Rekord: <b>${fmtSet(bestOf(n))}</b> · ${ent.length} sessiya · ${unit}</p><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n}: ${pts.map(p=>dmy(p.d)+' '+p.v).join(', ')}">
     ${ticks.map(t=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join('')}
     <text x="${x(0)}" y="${H-8}" text-anchor="${pts.length<2?'middle':'start'}">${dmy(pts[0].d)}</text>${pts.length>1?`<text x="${x(pts.length-1)}" y="${H-8}" text-anchor="end">${dmy(pts.at(-1).d)}</text>`:''}
-    <polyline class="ln" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>
+    <polyline class="ln" pathLength="1" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>
     ${pts.map((p,i)=>`<circle class="pt" cx="${x(i)}" cy="${y(p.v)}" r="4.5"/>`).join('')}
     <line class="cx" id="hcx" y1="${T}" y2="${H-B}" visibility="hidden"/>
   </svg><div class="tip" id="htip" hidden></div></div>`;
@@ -653,6 +670,10 @@ $('#imp').onchange=async ev=>{
   saveAll();renderList();dlg.close();toast('Import qilindi');
 };
 renderList();
+// Sana doim tekshiriladi: yarim tundan o'tsa yoki ilova fondan qaytsa, bugungi kun qayta tanlanadi
+let shownDay=today();
+const recheck=()=>{if(today()!==shownDay&&run.hidden){shownDay=today();cur=nextDay();renderList()}};
+setInterval(recheck,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')recheck()});
 // PWA: oflayn ishlash. file:// da service worker ishlamaydi, shuning uchun faqat http(s) da.
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>caches.open('mashq-v1')).then(c=>c.addAll([...new Set(DAYS.flatMap(d=>d.ex).filter(e=>e.img).flatMap(e=>[0,1].map(i=>`img/${e.img}_${i}.jpg`)))])).catch(()=>{});
 </script>
